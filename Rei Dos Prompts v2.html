@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>PROMPT OS v22.1 - Quantum Access Full</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00f2ff; --accent: #bc13fe; --bg: #010101; --surface: #0a0a0c; }
+        body { font-family: 'JetBrains Mono', monospace; background-color: var(--bg); color: #fff; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* LOGIN OVERLAY */
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .login-box { padding: 40px; background: var(--surface); border: 2px solid var(--primary); border-radius: 20px; text-align: center; }
+        .login-box input { padding: 12px; width: 200px; background: #000; border: 1px solid #333; color: var(--primary); border-radius: 8px; text-align: center; }
+        .btn-access { margin-top: 15px; padding: 10px 30px; background: var(--primary); color: #000; border: none; border-radius: 8px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background: #050505; border-right: 2px solid var(--primary); display: flex; flex-direction: column; z-index: 1000; overflow-y: auto; }
+        .sidebar h2 { font-family: 'Orbitron'; color: var(--primary); text-align: center; padding: 20px; border-bottom: 1px solid #111; margin: 0; font-size: 18px; }
+        .cat-label { font-size: 9px; color: #444; padding: 15px 20px 5px; text-transform: uppercase; letter-spacing: 2px; }
+        .sidebar button { width: 100%; padding: 12px 20px; background: transparent; border: none; color: #666; text-align: left; font-family: 'Orbitron'; cursor: pointer; transition: 0.3s; font-size: 9px; }
+        .sidebar button:hover, .sidebar button.active { background: rgba(0, 242, 255, 0.1); color: var(--primary); border-left: 5px solid var(--primary); }
+
+        /* MAIN */
+        .main { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--surface); padding: 30px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 850px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+        input, select { width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: #00ffaa; border-radius: 8px; outline: none; font-size: 11px; }
+
+        /* BOTÕES */
+        .command-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-top: 25px; }
+        .btn { padding: 18px; border: none; border-radius: 10px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; font-size: 11px; }
+        .btn-gen { background: linear-gradient(90deg, var(--accent), var(--primary)); color: #fff; }
+        .btn-copy { background: #004444; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-clear { background: #440000; color: #ff5555; border: 1px solid #ff5555; }
+
+        .display-area { margin-top: 20px; background: #000; padding: 20px; border-radius: 12px; border: 2px solid var(--primary); color: #00ff88; font-size: 13px; min-height: 40px; line-height: 1.5; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2 style="margin:0;">PULSAR OS</h2>
+            <p style="font-size: 9px; color: #555; margin-bottom: 15px;">ENTER MASTER KEY</p>
+            <input type="password" id="passkey" placeholder="****">
+            <br>
+            <button class="btn-access" onclick="login()">LOGIN</button>
+            <p id="err" style="color:#f44; font-size:10px; display:none; margin-top:10px;">ACESSO NEGADO</p>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h2>PULSAR</h2>
+        <div class="cat-label">Elite Lifestyle</div>
+        <button onclick="setTab('motos')" id="btn-motos" class="active">🏍️ MOTOS</button>
+        <button onclick="setTab('mansao')" id="btn-mansao">🏠 MANSÕES</button>
+        <button onclick="setTab('luxo')" id="btn-luxo">🚤 IATES / JATOS</button>
+        <button onclick="setTab('academia')" id="btn-academia">💪 ACADEMIA</button>
+        
+        <div class="cat-label">Social & Action</div>
+        <button onclick="setTab('luta')" id="btn-luta">🥊 MMA / UFC</button>
+        <button onclick="setTab('eventos')" id="btn-eventos">🎓 EVENTOS</button>
+        
+        <button onclick="location.reload()" style="margin-top:auto; color:#f44; border-top:1px solid #222;">LOGOUT</button>
+    </div>
+
+    <div class="main">
+        <div class="card">
+            <h1 id="tab-title" style="font-family:'Orbitron'; color: var(--primary); margin:0;">MOTOS</h1>
+            <input type="text" id="subject" placeholder="Descrição da cena..." style="margin-top:20px; width:97%;">
+
+            <div class="grid">
+                <div id="moto-opt" class="field">
+                    <label>Máquina</label>
+                    <select id="moto-model">
+                        <option value="Honda CB1000R Black Edition">Honda CB1000R</option>
+                        <option value="Yamaha Fazer 250">Yamaha Fazer</option>
+                        <option value="Honda Africa Twin">Africa Twin</option>
+                    </select>
+                </div>
+                <div id="mansion-opt" class="field hidden">
+                    <label>Estilo</label>
+                    <select id="mansion-style">
+                        <option value="modern minimalist glass mansion">Minimalista</option>
+                        <option value="luxury villa in Dubai">Dubai Style</option>
+                    </select>
+                </div>
+                <div id="gym-opt" class="field hidden">
+                    <label>Físico</label>
+                    <select id="body">
+                        <option value="monstrous bodybuilder, vascular">Bodybuilder</option>
+                        <option value="lean fitness model">Fitness</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Iluminação</label>
+                    <select id="weather">
+                        <option value="bright sunny day">Ensolarado</option>
+                        <option value="rainy night, neon reflections">Noite Chuvosa</option>
+                        <option value="golden hour sunset">Pôr do Sol</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="command-bar">
+                <button class="btn btn-gen" onclick="generate()">GERAR PROMPT</button>
+                <button class="btn btn-copy" onclick="copy()">COPIAR</button>
+                <button class="btn btn-clear" onclick="clearAll()">LIMPAR</button>
+            </div>
+
+            <div class="display-area" id="output">Terminal online...</div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_KEY = "reidosprompts12"; // Mude sua senha aqui
+        function login() {
+            if(document.getElementById('passkey').value === MASTER_KEY) document.getElementById('login-overlay').style.display='none';
+            else document.getElementById('err').style.display='block';
+        }
+
+        let currentTab = 'motos';
+        function setTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-title').innerText = tab.toUpperCase();
+            document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            document.getElementById('moto-opt').classList.toggle('hidden', tab !== 'motos');
+            document.getElementById('mansion-opt').classList.toggle('hidden', tab !== 'mansao');
+            document.getElementById('gym-opt').classList.toggle('hidden', tab !== 'academia');
+        }
+
+        function generate() {
+            const subj = document.getElementById('subject').value || "Elite visual";
+            const weather = document.getElementById('weather').value;
+            let context = "";
+            if(currentTab === 'motos') context = document.getElementById('moto-model').value;
+            if(currentTab === 'mansao') context = document.getElementById('mansion-style').value;
+            if(currentTab === 'academia') context = document.getElementById('body').value;
+            if(currentTab === 'luxo') context = "luxury yacht, private jet";
+            if(currentTab === 'luta') context = "UFC Octagon, mma fighter";
+            if(currentTab === 'eventos') context = "graduation event, luxury wristbands";
+
+            document.getElementById('output').innerText = `PROMPT: ${subj}, ${context}, ${weather}, photorealistic, 8k --ar 16:9 --v 6.1`;
+        }
+
+        function copy() {
+            navigator.clipboard.writeText(document.getElementById('output').innerText);
+            alert("Copiado!");
+        }
+
+        function clearAll() {
+            document.getElementById('subject').value = "";
+            document.getElementById('output').innerText = "LIMPO";
+        }
+    </script>
+</body>
+</html>
